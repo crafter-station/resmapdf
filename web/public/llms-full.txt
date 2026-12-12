@@ -1,0 +1,51 @@
+# ResmaPDF (resma) - Full Reference
+
+Canonical site: https://resmapdf.crafter.run
+Source repository: https://github.com/crafter-station/resmapdf
+License: MIT (0 GPL / AGPL transitive dependencies)
+Author: Railly Hugo (https://www.railly.dev)
+Publisher: Crafter Station (https://crafter.run)
+Companion project: hoja (https://hoja.crafter.run) - hoja reads and annotates; resma transforms and proves.
+
+## 1. Architecture & Permissive Dependencies
+
+- PDF structure, repair, object streams, deterministic IDs: vendored `qpdf 0.3.8` (Apache-2.0)
+- PDF rendering & text verification: `pdfium-render 0.9.7` + pinned `libpdfium` (Apache-2.0)
+- Perceptual scoring: `ssimulacra2 0.5.1` (BSD-2-Clause) + SSIM
+- JPEG encoding: `jpeg-encoder 0.7.1` with Robidoux quantization tables & 2-pass Huffman (MIT/Apache-2.0)
+- 1-bit CCITT Group 4 masks: `fax 0.3.0` (MIT)
+- Flate recompression: `libdeflater 1.27.0` (Apache-2.0)
+- TrueType font subsetting: `subsetter 0.2.6` (Apache-2.0) + `ttf-parser 0.25` (MIT/Apache-2.0)
+- Parallel candidate evaluation: `rayon 1.12` (MIT/Apache-2.0)
+
+## 2. Reproducible 200-PDF Benchmark Summary (257.3 MB, 600 Resma runs)
+
+Corpus: 200 SHA-256 verified public PDFs from `bentopdf-hyper-compress` `MANIFEST.csv` (55 arxiv, 75 cc SafeDocs, 65 govdocs, 5 ia Internet Archive). Every output verified independently with Poppler (`pdftoppm 26.08.0`).
+
+- `resma --preset lossless`: 18.35% saved (median 16.44%, median SSIM 1.0000, median S2 100.00, 1.43 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK). Beats qpdf (9.32%) and Ghostscript lossless (14.61%, 77 grown).
+- `resma --preset balanced`: 55.32% saved (median 39.48%, median SSIM 1.0000, median S2 94.59, 0.86 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK). Beats Ghostscript q150 (45.49%, 59 grown) and beats Hyper q150 on IA scans (27.20% vs 26.11%).
+- `resma --preset small`: 57.57% saved (median 42.20%, median SSIM 0.9999, median S2 92.22, 0.86 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK).
+- Apple Preview / Quartz (30-PDF subset): 13.55% saved, 16/30 files grown (53.3%), 1 SIGSEGV crash (`cc-2023-2023013.pdf`).
+- Region-aware 3-layer MRC on `scan-with-photo.pdf`: 4.75 MB -> 66.4 KB (-98.60%, 71.6x), worst SSIM 0.9906, SSIMULACRA2 77.93, Apple Vision OCR `CER_delta = 0.0007` (1/1520 chars).
+- Real GovDocs scan (`govdocs-005-005004.pdf` p9): 3.54 MB -> 751 KB (-78.8%), Apple Vision OCR `CER_delta = 0.0019`.
+
+## 3. CLI Subcommands & Exit Codes
+
+- `resma setup [--status]`
+- `resma inspect <file> --json`
+- `resma compress <file> -o <out> [--target 2MB] [--preset lossless|high|balanced|small] [--min-ssimulacra2 62] [--no-mrc] [--no-fonts] [--dry-run] [--receipt r.json] [--verify-all]`
+- `resma verify <file> [--max-size 2MB] [--pages 12] [--against orig.pdf --min-ssim 0.95 --min-ssimulacra2 65] [--text-present "..."] [--text-absent "..."]`
+- `resma sheet <file> -o <out.png> [--select 1-8] [--cols 4] [--cell-width 320]`
+- `resma merge <a.pdf> <b.pdf> -o <out.pdf>`
+- `resma pages <file> -o <out.pdf> --select "1-3,7,-1" [--rotate 90]`
+- `resma strip <file> -o <out.pdf>`
+- `resma img2pdf <img1> <img2> -o <out.pdf>`
+- `resma skills [list | get core | install]`
+
+Exit codes: `0` ok, `1` verify assertion failed, `2` bad input or input/output path aliasing without `--in-place`, `3` target unreachable under quality floor, `4` encrypted or digitally signed PDF.
+
+## 4. Honest v0.1 Scope & Roadmap
+
+- Out of scope permanently: Office conversion (DOCX/PPTX/XLSX), standalone image tools, PDF chat.
+- Planned v0.2: JPEG2000 (`/JPXDecode`), non-inverted YCCK CMYK, 2D CCITT Group 3 (`K > 0`), CFF/Type 1 (`/FontFile3`) subsetting.
+- Planned v1.1: Native macOS SwiftUI app (`ResmaPDF.app`), Apple Vision OCR, fail-closed `--raster` redaction, AcroForm fill with `/AP` generation.

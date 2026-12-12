@@ -1,0 +1,17 @@
+THIRD-PARTY SOFTWARE NOTICES AND LICENSES
+
+ResmaPDF (`resma`) incorporates or dynamically loads the following permissive
+open-source components (zero GPL / AGPL dependencies):
+
+- QPDF & qpdf-rs (qpdf / qpdf-sys): Apache-2.0 / MIT
+  Vendored sources inside qpdf-sys include:
+  - zlib: zlib License
+  - Independent JPEG Group (libjpeg): IJG License
+- PDFium (bblanchon/pdfium-binaries) & pdfium-render: Apache-2.0 / BSD-3-Clause / MIT
+- ssimulacra2: BSD-2-Clause
+- jpeg-encoder (including ImageMagick/Robidoux tables): (MIT OR Apache-2.0) AND IJG
+- fax (CCITT Group 3 / Group 4): MIT
+- libdeflater / libdeflate: Apache-2.0 / MIT
+- subsetter (Typst) & ttf-parser: MIT OR Apache-2.0
+- image, rayon, clap, serde, serde_json, sha2, ureq, zune-jpeg: MIT / Apache-2.0
+- option-ext (transitive via dirs): MPL-2.0 (unmodified library dependency)

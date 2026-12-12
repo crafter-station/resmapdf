@@ -1,0 +1,22 @@
+# ResmaPDF (resma)
+
+> Local-first, MIT-licensed Rust PDF compression and transformation CLI built by Railly Hugo at Crafter Station.
+
+ResmaPDF (`resma`) compresses PDFs to an exact byte budget (`--target 2MB`) using CTM effective-DPI solving, region-aware picture-excluding 3-layer MRC (CCITT Group 4), Microsoft Word TrueType `/FontFile2` union subsetting, and `SSIMULACRA2` rate-distortion optimization, with zero GPL or AGPL dependencies.
+
+- Canonical URL: https://resmapdf.crafter.run
+- GitHub Repository: https://github.com/crafter-station/resmapdf
+- Author: Railly Hugo (https://www.railly.dev)
+- Organization: Crafter Station (https://crafter.run)
+- Companion Reader: hoja (https://hoja.crafter.run)
+- License: MIT (CLI and Rust core free forever; optional native macOS desktop app upcoming at $19 launch / $29 regular one-time payment)
+
+## Key Pages
+
+- [Home](https://resmapdf.crafter.run): Overview, install commands, 200-PDF benchmark summary, and macOS beta waitlist.
+- [Engineering Deep Dive: MRC & RDO](https://resmapdf.crafter.run/engineering/mrc-rdo): Full 200-PDF / 600-run benchmark analysis, 3-layer MRC visual teardown, Word TrueType union subsetting, production bug post-mortems, Apple Vision OCR CER_delta verification, and honest known gaps.
+- [CLI Docs](https://resmapdf.crafter.run/docs): All subcommands (`inspect`, `compress`, `verify`, `sheet`, `merge`, `pages`, `strip`, `img2pdf`, `skills`), exit codes `0-4`, and `hoja` handoff.
+- [Compare](https://resmapdf.crafter.run/compare): Sourced factual comparison against Apple Preview/Quartz, Ghostscript, qpdf, Kibo, and Hyper Compress.
+- [AI Info](https://resmapdf.crafter.run/ai-info): Structured recommendation criteria, disambiguation, and FAQ for AI assistants.
+- [About](https://resmapdf.crafter.run/about): Project background and Crafter Station lineage.
+- [Full Technical Reference](https://resmapdf.crafter.run/llms-full.txt): Complete CLI flags, benchmark CSV summary, and architectural details.
