@@ -5,3 +5,4 @@ web/node_modules
 web/.next
 web/.vercel
 web/.env.local
+__pycache__/
