@@ -1,0 +1,59 @@
+:root {
+  --press: #121210;
+  --press-2: #1b1b18;
+  --press-line: #2c2c28;
+  --press-ink: #f3f1ea;
+  --press-muted: #b4b1a6;
+
+  --paper: #ecebe4;
+  --paper-2: #e2e0d7;
+  --panel: #fbfaf5;
+  --paper-ink: #141412;
+  --paper-muted: #55534b;
+  --paper-line: rgba(20, 20, 18, 0.14);
+  --film: #cfdde6;
+
+  --reg: #f5702e;
+  --reg-deep: #9e3605;
+  --reg-soft: rgba(245, 112, 46, 0.14);
+  --proof-ok: #1f7a4d;
+  --proof-bad: #a3260f;
+
+  --bg: #0e0e10;
+  --surface: #161619;
+  --surface-2: #1d1d22;
+  --border: #27272d;
+  --ink: #f4f4f5;
+  --muted: #a1a1aa;
+  --accent: #f5702e;
+  --accent-dim: #2b1a12;
+  --ok: #34d399;
+
+  --font-display: var(--font-schibsted), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-newsreader), ui-serif, Georgia, serif;
+  --font-plate: var(--font-plex-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-display: clamp(2.75rem, 1.2rem + 5.4vw, 6rem);
+  --fs-h2: clamp(2rem, 1.2rem + 2.8vw, 3.75rem);
+  --fs-h3: clamp(1.25rem, 1rem + 0.8vw, 1.625rem);
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-label: 0.6875rem;
+  --track-display: -0.045em;
+  --track-h2: -0.035em;
+  --track-label: 0.08em;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-hover: 0.25s;
+  --d-swap: 0.45s;
+  --d-reveal: 0.9s;
+
+  --header-h: 56px;
+  --stage-h-mobile: 46svh;
+  --sep-z: 130px;
+  --drop-z: 380px;
+  --radius-plate: 3px;
+  --shadow-sheet: 0 1px 1px rgba(20, 20, 18, 0.08), 0 8px 18px -6px
+    rgba(20, 20, 18, 0.18), 0 32px 60px -24px rgba(20, 20, 18, 0.28);
+}

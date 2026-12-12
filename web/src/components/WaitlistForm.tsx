@@ -2,7 +2,17 @@
 
 import { useState } from "react";
 
-export function WaitlistForm({ source = "home" }: { source?: string }) {
+type Tone = "press" | "paper";
+
+export function WaitlistForm({
+  source = "home",
+  tone = "press",
+  bare = false,
+}: {
+  source?: string;
+  tone?: Tone;
+  bare?: boolean;
+}) {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">(
     "idle",
@@ -19,50 +29,38 @@ export function WaitlistForm({ source = "home" }: { source?: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), source }),
       });
-      const data = (await res.json()) as { message?: string };
-      if (!res.ok) {
+      let data: { message?: string; ok?: boolean } = {};
+      try {
+        data = (await res.json()) as { message?: string; ok?: boolean };
+      } catch {
+        data = {};
+      }
+      if (!res.ok || data.ok !== true) {
         setStatus("error");
-        setMessage(data.message ?? "Could not join waitlist.");
+        setMessage(
+          data.message ??
+            `The waitlist is unavailable right now (HTTP ${res.status}). Your email was not saved. Please try again later.`,
+        );
         return;
       }
       setStatus("done");
       setMessage(
         data.message ??
-          "You are on the macOS beta list. We will email you when the notarized DMG drops.",
+          "You are on the list. We will email you once when the notarized beta is ready.",
       );
       setEmail("");
     } catch {
       setStatus("error");
-      setMessage("Network error. Please try again.");
+      setMessage("Network error. Your email was not saved. Please try again.");
     }
   }
 
-  return (
-    <section
-      id="macos-waitlist"
-      className="rounded-2xl border border-[#27272d] bg-[#161619] p-6 sm:p-8"
-    >
-      <div className="flex flex-col gap-2 mb-5">
-        <p className="text-xs uppercase tracking-wider text-[#f5702e] font-semibold">
-          Upcoming Native macOS App
-        </p>
-        <h2 className="text-xl sm:text-2xl font-semibold text-[#f4f4f5] tracking-tight">
-          ResmaPDF for macOS (One-time purchase, $19 launch)
-        </h2>
-        <p className="text-sm text-[#a1a1aa] max-w-2xl">
-          The MIT Rust CLI is free forever. Next up is a thin native SwiftUI
-          desktop shell over the exact same engine: drag-and-drop MB budget
-          slider, live SSIM before/after split view, Finder Quick Actions, and a
-          terminal-to-window approval desk for coding agents.
-        </p>
-      </div>
+  const form = (
+    <>
       {status === "done" ? (
-        <p className="text-sm text-[#34d399] font-medium">{message}</p>
+        <output className="waitlist__done">{message}</output>
       ) : (
-        <form
-          onSubmit={onSubmit}
-          className="flex flex-col sm:flex-row gap-3 max-w-lg"
-        >
+        <form onSubmit={onSubmit} className="waitlist__form">
           <label htmlFor={`waitlist-${source}`} className="sr-only">
             Email address
           </label>
@@ -70,27 +68,47 @@ export function WaitlistForm({ source = "home" }: { source?: string }) {
             id={`waitlist-${source}`}
             type="email"
             required
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@domain.com"
-            className="flex-1 rounded-lg border border-[#27272d] bg-[#0e0e10] px-3.5 py-2.5 text-sm text-[#f4f4f5] placeholder:text-[#71717a] focus:outline-none focus:border-[#f5702e]"
+            className="waitlist__input"
           />
           <button
             type="submit"
             disabled={status === "sending"}
-            className="rounded-lg bg-[#f5702e] px-5 py-2.5 text-sm font-semibold text-[#0e0e10] hover:bg-[#ff8244] transition-colors disabled:opacity-60 cursor-pointer"
+            className="waitlist__btn"
           >
-            {status === "sending" ? "Joining..." : "Join macOS Beta"}
+            {status === "sending" ? "Joining..." : "Join the macOS waitlist"}
           </button>
         </form>
       )}
       {status === "error" && (
-        <p className="text-xs text-red-400 mt-2">{message}</p>
+        <p className="waitlist__error" role="alert">
+          {message}
+        </p>
       )}
-      <p className="text-xs text-[#71717a] mt-3">
-        No spam. One email when the free notarized beta DMG is ready, plus the
-        $19 launch price lock.
+      <p className="waitlist__fine">
+        One email when the notarized beta is ready, with the $19 launch price
+        held for you.
       </p>
+    </>
+  );
+
+  if (bare) {
+    return <div className={`waitlist waitlist--${tone}`}>{form}</div>;
+  }
+
+  return (
+    <section id="macos-waitlist" className={`waitlist waitlist--${tone}`}>
+      <p className="waitlist__kicker">Coming next for macOS</p>
+      <h2 className="waitlist__title">ResmaPDF.app, one payment</h2>
+      <p className="waitlist__body">
+        The MIT CLI stays free. ResmaPDF.app is a native window over the same
+        engine. Drop a file, set a size budget, and compare before and after
+        side by side. It costs $19 at launch and $29 after that, paid once.
+      </p>
+      {form}
     </section>
   );
 }

@@ -51,9 +51,9 @@ resma skills install
 
 ## Benchmarks
 
-Benchmarked across **200 real public PDFs (`257.3 MB`, `600` engine runs)** from `arxiv`, `cc` SafeDocs, `govdocs`, and Internet Archive (`ia`), verified independently with Poppler (`pdftoppm`):
-- **`0 / 600` failures**, **`0 / 600` files grown**, **`600 / 600` Poppler render OK**.
-- **`--preset balanced`:** `55.32%` total saved at `median SSIM = 1.0000` / `median SSIMULACRA2 = 94.59` (`0.86 s` median/file), beating Ghostscript `q150` (`45.49%`, `59` files grown) and macOS Preview/Quartz (`13.55%`, `16/30` files grown, `1` `SIGSEGV`).
+Benchmarked across **200 SHA-256 pinned public PDFs (`257.3 MB`, `bench/CORPUS_200.sha256`)** from `arxiv`, `cc` SafeDocs, `govdocs`, and Internet Archive (`ia`), verified independently with sampled Poppler (`pdftoppm`) renders:
+- **`0` failures**, **`0` files grown**, **`597 / 597` sampled Poppler checks passed** across `199` processed files x `3` presets (`1` signed PDF skipped untouched by default across all 3 presets).
+- **`--preset balanced`:** `55.32%` total saved (measured median `SSIM 1.0000`, measured median `SSIMULACRA2 94.03`, `0.87 s` median/file), beating Ghostscript `q150` (`45.49%`, `59` files grown) and macOS Preview/Quartz (`13.55%`, `16/30` files grown, `1` `SIGSEGV`).
 - **`--preset lossless`:** `18.35%` total saved at `SSIM = 1.0000` (vs `qpdf` `9.32%`, Ghostscript `14.61%`).
 
 See [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) and [`bench/RESULTS_200.csv`](bench/RESULTS_200.csv) to reproduce every number.

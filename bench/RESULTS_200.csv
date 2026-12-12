@@ -126,7 +126,7 @@ cc-2023-2023087.pdf,lossless,cc,True,437893,278786,36.33,1.0,100.0,2.995,True,Fa
 cc-2023-2023088.pdf,lossless,cc,True,73246,40653,44.5,1.0,100.0,0.549,True,False,0,0,
 cc-2023-2023089.pdf,lossless,cc,True,205682,151918,26.14,1.0,100.0,0.567,True,False,0,0,
 cc-2023-2023090.pdf,lossless,cc,True,367002,236959,35.43,1.0,100.0,2.589,True,False,0,0,
-cc-2023-2023091.pdf,lossless,cc,True,145268,145268,0.0,1.0,100.0,0.017,True,False,0,0,signed_passthrough
+cc-2023-2023091.pdf,lossless,cc,True,145268,145268,0.0,,,0.017,skipped,False,0,0,signed_passthrough
 cc-2023-2023092.pdf,lossless,cc,True,2059379,1333297,35.26,1.0,100.0,2.894,True,False,0,0,
 cc-2023-2023093.pdf,lossless,cc,True,830446,828805,0.2,1.0,100.0,0.644,True,False,0,0,
 govdocs-005-005001.pdf,lossless,govdocs,True,457743,414346,9.48,1.0,100.0,2.864,True,False,0,0,
@@ -326,7 +326,7 @@ cc-2023-2023087.pdf,balanced,cc,True,437893,278786,36.33,1.0,100.0,0.853,True,Fa
 cc-2023-2023088.pdf,balanced,cc,True,73246,30344,58.57,0.9999,90.72,0.264,True,False,0,0,
 cc-2023-2023089.pdf,balanced,cc,True,205682,94520,54.05,0.9974,82.35,0.818,True,False,0,0,
 cc-2023-2023090.pdf,balanced,cc,True,367002,115489,68.53,0.9969,83.17,1.324,True,False,0,0,
-cc-2023-2023091.pdf,balanced,cc,True,145268,145268,0.0,1.0,100.0,0.009,True,False,0,0,signed_passthrough
+cc-2023-2023091.pdf,balanced,cc,True,145268,145268,0.0,,,0.009,skipped,False,0,0,signed_passthrough
 cc-2023-2023092.pdf,balanced,cc,True,2059379,692517,66.37,0.9987,84.48,1.752,True,False,0,0,
 cc-2023-2023093.pdf,balanced,cc,True,830446,55435,93.32,0.9523,58.24,2.953,True,False,0,0,
 govdocs-005-005001.pdf,balanced,govdocs,True,457743,156977,65.71,0.9992,94.03,1.058,True,False,0,0,
@@ -526,7 +526,7 @@ cc-2023-2023087.pdf,small,cc,True,437893,278786,36.33,1.0,100.0,0.797,True,False
 cc-2023-2023088.pdf,small,cc,True,73246,30344,58.57,0.9999,90.72,0.256,True,False,0,0,
 cc-2023-2023089.pdf,small,cc,True,205682,83175,59.56,0.9968,77.73,0.726,True,False,0,0,
 cc-2023-2023090.pdf,small,cc,True,367002,108961,70.31,0.9966,81.19,1.217,True,False,0,0,
-cc-2023-2023091.pdf,small,cc,True,145268,145268,0.0,1.0,100.0,0.009,True,False,0,0,signed_passthrough
+cc-2023-2023091.pdf,small,cc,True,145268,145268,0.0,,,0.009,skipped,False,0,0,signed_passthrough
 cc-2023-2023092.pdf,small,cc,True,2059379,636985,69.07,0.997,79.21,1.694,True,False,0,0,
 cc-2023-2023093.pdf,small,cc,True,830446,55435,93.32,0.9523,58.24,2.778,True,False,0,0,
 govdocs-005-005001.pdf,small,govdocs,True,457743,148925,67.47,0.9982,91.74,1.019,True,False,0,0,

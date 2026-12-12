@@ -83,8 +83,9 @@ export default function DocsPage() {
               <tr>
                 <td className="font-mono text-[#f4f4f5]">resma compress</td>
                 <td>
-                  SOTA optimizer with CTM DPI, 3-layer MRC, TrueType union
-                  subsetting, and SSIMULACRA2 RDO.
+                  PDF optimizer with CTM on-page DPI, 3-layer MRC, TrueType
+                  union subsetting, and SSIMULACRA2 scoring. Default checks
+                  sample up to 6 pages; pass --verify-all to check every page.
                 </td>
                 <td className="font-mono text-xs text-[#a1a1aa]">
                   --target 2MB, --preset lossless|high|balanced|small,

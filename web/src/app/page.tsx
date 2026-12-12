@@ -1,241 +1,206 @@
-import { InstallTabs } from "@/components/InstallTabs";
+import { Bench } from "@/components/Bench";
+import { InstallLine, InstallTabs } from "@/components/InstallTabs";
+import { PlateMark } from "@/components/PlateMark";
+import { ReamChart } from "@/components/ReamChart";
+import { ReceiptSlip } from "@/components/ReceiptSlip";
+import { PressFrame } from "@/components/RegMark";
+import { ScanCompare } from "@/components/ScanCompare";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { WaitlistForm } from "@/components/WaitlistForm";
-import { REPO_URL, buildHomeGraph, buildPageMetadata } from "@/lib/seo";
+import { buildHomeGraph, buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata = buildPageMetadata({
   title: "ResmaPDF: MIT Rust PDF Compressor & Agent CLI",
   description:
-    "Compress PDFs to an exact byte budget with proof. MIT-licensed Rust CLI featuring 3-layer MRC, TrueType union subsetting, and SSIMULACRA2 RDO.",
+    "ResmaPDF is an MIT Rust CLI that compresses PDFs at or below a size cap when reachable, then checks the output with SSIM and SSIMULACRA2.",
   path: "/",
   type: "website",
 });
+
+const PROOF_STATS = [
+  { k: "Failures", v: "0 / 597" },
+  { k: "Files grown", v: "0 / 597" },
+  { k: "Sampled Poppler checks", v: "597 / 597" },
+  { k: "Balanced median time", v: "0.87 s" },
+  { k: "Balanced median SSIM", v: "1.0000" },
+  { k: "Balanced median SSIMULACRA2", v: "94.03" },
+];
 
 export default function HomePage() {
   const graph = buildHomeGraph();
 
   return (
-    <div className="max-w-5xl mx-auto px-5 py-14 space-y-16">
+    <div className="home">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(graph) }}
       />
+      <SmoothScroll />
 
-      <section className="space-y-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#27272d] bg-[#161619] px-3 py-1 text-xs text-[#a1a1aa]">
-          <span className="h-2 w-2 rounded-full bg-[#f5702e]" />
-          <span>v0.1.0</span>
-          <span>·</span>
-          <span>MIT License</span>
-          <span>·</span>
-          <span>0 GPL / AGPL dependencies</span>
-        </div>
+      <Bench />
 
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-[#f4f4f5] leading-[1.1] max-w-3xl">
-          Compress PDFs to an exact{" "}
-          <span className="text-[#f5702e]">byte budget, with proof.</span>
-        </h1>
-
-        <p className="text-base sm:text-lg text-[#a1a1aa] max-w-2xl">
-          ResmaPDF (<code className="text-[#f4f4f5]">resma</code>) is a
-          local-first, agent-native PDF toolkit written in Rust. It replaces
-          blind DPI hammers with CTM effective-DPI solving, region-aware 3-layer
-          MRC segmentation, TrueType union subsetting, and SSIMULACRA2
-          rate-distortion optimization.
-        </p>
-
-        <div className="flex flex-wrap gap-3 pt-1">
-          <Link
-            href="/engineering/mrc-rdo"
-            className="rounded-lg bg-[#f5702e] px-4 py-2.5 text-sm font-semibold text-[#0e0e10] hover:bg-[#ff8244] transition-colors"
-          >
-            Read the 200-PDF Engineering Post
-          </Link>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="rounded-lg border border-[#27272d] bg-[#161619] px-4 py-2.5 text-sm font-medium text-[#f4f4f5] hover:border-[#f5702e] transition-colors"
-          >
-            View MIT Source on GitHub
-          </a>
-          <a
-            href="#macos-waitlist"
-            className="rounded-lg border border-[#27272d] px-4 py-2.5 text-sm font-medium text-[#a1a1aa] hover:text-[#f4f4f5] transition-colors"
-          >
-            macOS App Beta
-          </a>
-        </div>
-
-        <div className="pt-2 max-w-2xl">
-          <InstallTabs />
-        </div>
-      </section>
-
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="rounded-xl border border-[#27272d] bg-[#161619] p-5 space-y-1.5">
-          <p className="text-2xl font-bold font-mono text-[#f4f4f5]">
-            600 / 600
-          </p>
-          <p className="text-sm font-medium text-[#f4f4f5]">
-            Zero failures, zero file growth
-          </p>
-          <p className="text-xs text-[#a1a1aa]">
-            Verified across 200 public PDFs (257.3 MB) across lossless,
-            balanced, and small presets, with 600 independent Poppler renders.
+      <section className="chapter chapter--table" aria-labelledby="scans-title">
+        <PressFrame />
+        <div className="chapter__head">
+          <p className="label">04 Real archives</p>
+          <h2 id="scans-title" className="h2">
+            The same press on real public scans.
+          </h2>
+          <p className="copy">
+            These pages come from the public GovDocs corpus and the Internet
+            Archive. Drag the bar under each page to compare the input with the
+            file resma wrote.
           </p>
         </div>
-        <div className="rounded-xl border border-[#27272d] bg-[#161619] p-5 space-y-1.5">
-          <p className="text-2xl font-bold font-mono text-[#f5702e]">
-            4.75 MB -&gt; 66.4 KB
-          </p>
-          <p className="text-sm font-medium text-[#f4f4f5]">
-            71.6x MRC with CER_delta 0.0007
-          </p>
-          <p className="text-xs text-[#a1a1aa]">
-            Picture-excluding 3-layer CCITT Group 4 masks keep scanned text, red
-            stamps, blue ink, and embedded color photos intact.
-          </p>
-        </div>
-        <div className="rounded-xl border border-[#27272d] bg-[#161619] p-5 space-y-1.5">
-          <p className="text-2xl font-bold font-mono text-[#f4f4f5]">0.86 s</p>
-          <p className="text-sm font-medium text-[#f4f4f5]">
-            Median compression latency
-          </p>
-          <p className="text-xs text-[#a1a1aa]">
-            Parallelized per-image candidate evaluation via rayon with fused
-            single-render SSIM and SSIMULACRA2 verification.
-          </p>
+        <div className="scans">
+          <ScanCompare
+            before="/bench/govdocs-orig.webp"
+            after="/bench/govdocs-resma.webp"
+            width={932}
+            height={1213}
+            beforeAlt="Original GovDocs journal page with a dark micrograph of graphite fibers"
+            afterAlt="The same GovDocs journal page after resma, with the micrograph and text intact"
+            file="govdocs-005-005004.pdf"
+            page="page 9"
+            sizeIn="3.54 MB"
+            sizeOut="753 KB"
+            saved="-78.75%"
+            note="Page 9 shown. Sizes are for the whole file. Page 9 OCR character error delta 0.0019."
+          />
+          <ScanCompare
+            before="/bench/ia-orig.webp"
+            after="/bench/ia-resma.webp"
+            width={932}
+            height={1637}
+            beforeAlt="Original 1944 book scan from the Internet Archive with heavy DECLASSIFIED stamps"
+            afterAlt="The same 1944 book scan after resma, with stamps and typewritten text intact"
+            file="ia-Simplesabotage.pdf"
+            page="page 6 of a 1944 book scan"
+            sizeIn="2.28 MB"
+            sizeOut="774 KB"
+            saved="-66.08%"
+            note="Page 6 shown. Sizes are for the whole file."
+            cohort="All 5 Internet Archive files together, resma saved 27.20% and Hyper Compress saved 26.11%."
+          />
+          <aside className="font-card">
+            <p className="label">Fonts too</p>
+            <p className="font-card__nums">
+              <span className="font-card__from">9.11%</span>{" "}
+              <span aria-hidden="true">to</span>{" "}
+              <span className="font-card__to">81.59%</span>
+            </p>
+            <p className="copy">
+              Word files embed the same TrueType font again and again. resma
+              merges the copies into one subset. On{" "}
+              <code>cc-2023-2023006.pdf</code> savings rose from 9.11% with{" "}
+              <code>--no-fonts</code> to 81.59% at SSIM 0.9995.
+            </p>
+          </aside>
         </div>
       </section>
 
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-semibold text-[#f4f4f5]">
-              200 Real Public PDFs (257.3 MB)
+      <section className="chapter chapter--press" aria-labelledby="ream-title">
+        <PressFrame tone="press" />
+        <ReamChart>
+          <div className="chapter__head chapter__head--press">
+            <p className="label">05 The ream</p>
+            <h2 id="ream-title" className="h2">
+              200 public PDFs. One ream.
             </h2>
-            <p className="text-sm text-[#a1a1aa]">
-              SHA-256 verified against the open arxiv, SafeDocs (cc), govdocs,
-              and Internet Archive corpora.
+            <p className="copy">
+              Each ream starts at the full 257.3 MB input and gets pressed to
+              the size each engine wrote. Every line in the resma ream is one
+              real file from the benchmark, placed by its own byte count.
             </p>
           </div>
-          <Link
-            href="/engineering/mrc-rdo"
-            className="text-xs text-[#f5702e] hover:underline"
-          >
-            Full methodology &amp; CSV -&gt;
-          </Link>
-        </div>
-
-        <div className="overflow-x-auto rounded-xl border border-[#27272d] bg-[#161619]">
-          <table>
-            <thead>
-              <tr>
-                <th>Engine</th>
-                <th>License</th>
-                <th>Total Saved</th>
-                <th>Median SSIM</th>
-                <th>Files Grown</th>
-                <th>Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr className="bg-[#1d1d22]">
-                <td className="font-mono text-[#f4f4f5] font-semibold">
-                  resma --preset balanced
-                </td>
-                <td>MIT</td>
-                <td className="font-mono text-[#34d399]">55.32%</td>
-                <td className="font-mono">1.0000</td>
-                <td className="font-mono text-[#34d399]">0 / 200</td>
-                <td className="text-[#a1a1aa]">
-                  Median SSIMULACRA2 94.59 · 200/200 Poppler OK
-                </td>
-              </tr>
-              <tr>
-                <td className="font-mono text-[#f4f4f5]">
-                  resma --preset lossless
-                </td>
-                <td>MIT</td>
-                <td className="font-mono">18.35%</td>
-                <td className="font-mono">1.0000</td>
-                <td className="font-mono text-[#34d399]">0 / 200</td>
-                <td className="text-[#a1a1aa]">
-                  Beats qpdf (9.32%) and Ghostscript lossless (14.61%)
-                </td>
-              </tr>
-              <tr>
-                <td className="font-mono text-[#a1a1aa]">
-                  Hyper Compress q150
-                </td>
-                <td>AGPL-3.0</td>
-                <td className="font-mono">59.72%</td>
-                <td className="font-mono">0.9990</td>
-                <td className="font-mono">0 / 200</td>
-                <td className="text-[#a1a1aa]">
-                  No --target RDO or 3-layer MRC; Resma wins on IA scans
-                </td>
-              </tr>
-              <tr>
-                <td className="font-mono text-[#a1a1aa]">Ghostscript q150</td>
-                <td>AGPL-3.0</td>
-                <td className="font-mono">45.49%</td>
-                <td className="font-mono">0.9890</td>
-                <td className="font-mono text-red-400">59 / 200</td>
-                <td className="text-[#a1a1aa]">
-                  Grew 29.5% of files; drops structure on malformed inputs
-                </td>
-              </tr>
-              <tr>
-                <td className="font-mono text-[#a1a1aa]">
-                  Apple Preview / Quartz*
-                </td>
-                <td>Proprietary</td>
-                <td className="font-mono">13.55%</td>
-                <td className="font-mono">N/A</td>
-                <td className="font-mono text-red-400">16 / 30</td>
-                <td className="text-[#a1a1aa]">
-                  *30-PDF subset: grew 53.3% of files and crashed (SIGSEGV)
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-[#f4f4f5]">
-          Built for coding agents and strict pipelines
-        </h2>
-        <p className="text-sm text-[#a1a1aa] max-w-2xl">
-          Companion to{" "}
-          <a
-            href="https://hoja.crafter.run"
-            className="text-[#f4f4f5] underline"
-          >
-            hoja
-          </a>
-          : hoja reads and annotates; resma transforms and proves. Every command
-          emits deterministic JSON receipts, atomic writes, and CI-ready exit
-          codes.
+        </ReamChart>
+        <dl className="proof-strip">
+          {PROOF_STATS.map((s) => (
+            <div key={s.k}>
+              <dt>{s.k}</dt>
+              <dd>{s.v}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="press-note">
+          resma figures cover 600 runs, three presets on 200 SHA-256 verified
+          files. 597 sampled Poppler checks passed across 199 processed files
+          and 3 presets. One signed PDF was skipped untouched in all 3 presets.
+          Time, SSIM and SSIMULACRA2 medians are for the balanced preset. Apple
+          Preview was tested on a 30-file subset. It saved 13.55%, grew 16 of 30
+          files, and crashed with SIGSEGV in ImageIO. Hyper Compress saves more
+          in total. It is AGPL and has no size target or 3-layer MRC. Across the
+          5 Internet Archive files resma saves 27.20% and Hyper Compress saves
+          26.11%.{" "}
+          <Link href="/engineering/mrc-rdo">Read the method and the CSV.</Link>
         </p>
-        <pre>
-          <code>{`# Inspect byte breakdown, scan detection, and form fields
-resma inspect contract.pdf --json
-
-# Hit a strict 2 MB upload cap with SSIMULACRA2 proof
-resma compress contract.pdf -o contract-2mb.pdf --target 2MB --receipt receipt.json
-
-# Verify invariants in CI or an agent loop (exit 0 ok, 1 verify failed, 3 unreachable)
-resma verify contract-2mb.pdf --max-size 2MB --pages 12 --against contract.pdf --min-ssim 0.95
-
-# Low-token contact sheet for multimodal agent visual checks
-resma sheet contract-2mb.pdf -o proof.png --cols 4 --cell-width 320`}</code>
-        </pre>
       </section>
 
-      <WaitlistForm source="home" />
+      <section
+        className="chapter chapter--paper"
+        aria-labelledby="receipt-title"
+      >
+        <PressFrame />
+        <div className="receipt-grid">
+          <div className="receipt-grid__copy">
+            <p className="label">06 Receipts</p>
+            <h2 id="receipt-title" className="h2">
+              Every run prints a receipt.
+            </h2>
+            <p className="copy">
+              Each write is atomic and returns JSON with sizes, hashes and
+              sampled page scores. Agents read the receipt. CI reads the exit
+              code. Pair it with <a href="https://hoja.crafter.run">hoja</a>,
+              which reads the page, while resma compresses it and proves the
+              result.
+            </p>
+            <InstallTabs />
+            <pre className="cli">
+              <code>
+                <span className="cli__c">
+                  # Hit a 2 MB upload cap and keep the proof
+                </span>
+                {"\n"}resma compress contract.pdf -o contract-2mb.pdf --target
+                2MB --receipt receipt.json
+                {"\n\n"}
+                <span className="cli__c">
+                  # Fail CI if the page count or quality drifts
+                </span>
+                {"\n"}resma verify contract-2mb.pdf --max-size 2MB --pages 12
+                --against contract.pdf --min-ssim 0.95
+              </code>
+            </pre>
+          </div>
+          <ReceiptSlip />
+        </div>
+      </section>
+
+      <section
+        id="macos-waitlist"
+        className="finale"
+        aria-labelledby="finale-title"
+      >
+        <p className="finale__mark" aria-hidden="true">
+          <PlateMark className="finale__glyph" />
+          <span>resma</span>
+        </p>
+        <div className="finale__cta">
+          <p className="label">Coming next for macOS</p>
+          <h2 id="finale-title" className="finale__title">
+            ResmaPDF.app, paid once.
+          </h2>
+          <p className="copy finale__copy">
+            A native window over the same engine. Drop a file, set a size budget
+            and compare before and after side by side. $19 at launch, $29 after
+            that. The CLI stays free and MIT.
+          </p>
+          <WaitlistForm source="home" tone="paper" bare />
+          <div className="finale__install">
+            <InstallLine />
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

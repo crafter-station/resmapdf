@@ -2,7 +2,7 @@
 
 > Local-first, MIT-licensed Rust PDF compression and transformation CLI built by Railly Hugo at Crafter Station.
 
-ResmaPDF (`resma`) compresses PDFs to an exact byte budget (`--target 2MB`) using CTM effective-DPI solving, region-aware picture-excluding 3-layer MRC (CCITT Group 4), Microsoft Word TrueType `/FontFile2` union subsetting, and `SSIMULACRA2` rate-distortion optimization, with zero GPL or AGPL dependencies.
+ResmaPDF (`resma`) compresses PDFs to stay at or below a target size cap when reachable (`--target 2MB`) using on-page CTM DPI calculation, picture-excluding 3-layer MRC (CCITT Group 4), shared TrueType `/FontFile2` font trimming, and `SSIMULACRA2` scoring, with zero GPL or AGPL dependencies.
 
 - Canonical URL: https://resmapdf.crafter.run
 - GitHub Repository: https://github.com/crafter-station/resmapdf

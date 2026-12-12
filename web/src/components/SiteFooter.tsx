@@ -1,61 +1,58 @@
-import { REPO_URL } from "@/lib/seo";
+import { REPO_URL, VERSION } from "@/lib/seo";
 import Link from "next/link";
+import { PlateMark } from "./PlateMark";
+
+const PRODUCT_LINKS = [
+  { href: "/engineering/mrc-rdo", label: "MRC and RDO deep dive" },
+  { href: "/docs", label: "CLI docs" },
+  { href: "/compare", label: "Compare" },
+];
+
+const PROJECT_LINKS = [
+  { href: "/ai-info", label: "AI info" },
+  { href: "/about", label: "About" },
+  { href: "/llms.txt", label: "llms.txt" },
+];
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[#27272d] mt-20">
-      <div className="max-w-5xl mx-auto px-5 py-10 flex flex-col sm:flex-row justify-between gap-6 text-sm text-[#a1a1aa]">
-        <div className="space-y-2">
-          <p className="text-[#f4f4f5] font-medium">
-            ResmaPDF by{" "}
-            <a
-              href="https://crafter.run"
-              className="underline decoration-[#27272d] hover:decoration-[#f5702e]"
-            >
-              Crafter Station
-            </a>
+    <footer className="site-footer">
+      <div className="site-footer__inner">
+        <div className="site-footer__id">
+          <p className="site-footer__brand">
+            <PlateMark className="site-header__mark" />
+            <span>ResmaPDF</span>
           </p>
-          <p className="text-xs text-[#71717a]">
-            Built by{" "}
-            <a
-              href="https://www.railly.dev"
-              className="hover:text-[#f4f4f5] underline"
-            >
-              Railly Hugo
-            </a>
-            {" · "}
-            MIT License · Companion to{" "}
-            <a
-              href="https://hoja.crafter.run"
-              className="hover:text-[#f4f4f5] underline"
-            >
-              hoja
-            </a>
+          <p className="site-footer__note">
+            resma v{VERSION}. MIT license. Built by{" "}
+            <a href="https://www.railly.dev">Railly Hugo</a> at{" "}
+            <a href="https://crafter.run">Crafter Station</a>. Companion to{" "}
+            <a href="https://hoja.crafter.run">hoja</a>.
           </p>
         </div>
-        <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs">
-          <Link href="/engineering/mrc-rdo" className="hover:text-[#f4f4f5]">
-            MRC &amp; RDO Deep Dive
-          </Link>
-          <Link href="/docs" className="hover:text-[#f4f4f5]">
-            CLI Docs
-          </Link>
-          <Link href="/compare" className="hover:text-[#f4f4f5]">
-            Compare
-          </Link>
-          <Link href="/ai-info" className="hover:text-[#f4f4f5]">
-            AI Info
-          </Link>
-          <Link href="/about" className="hover:text-[#f4f4f5]">
-            About
-          </Link>
-          <a href="/llms.txt" className="hover:text-[#f4f4f5]">
-            llms.txt
-          </a>
-          <a href={REPO_URL} className="hover:text-[#f4f4f5]">
-            GitHub
-          </a>
-        </div>
+        <nav aria-label="Footer" className="site-footer__cols">
+          <ul>
+            {PRODUCT_LINKS.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+          <ul>
+            {PROJECT_LINKS.map((l) => (
+              <li key={l.href}>
+                {l.href.endsWith(".txt") ? (
+                  <a href={l.href}>{l.label}</a>
+                ) : (
+                  <Link href={l.href}>{l.label}</Link>
+                )}
+              </li>
+            ))}
+            <li>
+              <a href={REPO_URL}>GitHub</a>
+            </li>
+          </ul>
+        </nav>
       </div>
     </footer>
   );

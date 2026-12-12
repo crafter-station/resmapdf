@@ -18,16 +18,17 @@ Companion project: hoja (https://hoja.crafter.run) - hoja reads and annotates; r
 - TrueType font subsetting: `subsetter 0.2.6` (Apache-2.0) + `ttf-parser 0.25` (MIT/Apache-2.0)
 - Parallel candidate evaluation: `rayon 1.12` (MIT/Apache-2.0)
 
-## 2. Reproducible 200-PDF Benchmark Summary (257.3 MB, 600 Resma runs)
+## 2. Reproducible 200-PDF Benchmark Summary (257.3 MB, 597 processed + 3 signed skips)
 
-Corpus: 200 SHA-256 verified public PDFs from `bentopdf-hyper-compress` `MANIFEST.csv` (55 arxiv, 75 cc SafeDocs, 65 govdocs, 5 ia Internet Archive). Every output verified independently with Poppler (`pdftoppm 26.08.0`).
+Corpus: 200 SHA-256 pinned public PDFs in `bench/CORPUS_200.sha256` from `bentopdf-hyper-compress` `MANIFEST.csv` (55 arxiv, 75 cc SafeDocs, 65 govdocs, 5 ia Internet Archive). 1 file (`cc-2023-2023091.pdf`) carries a digital signature and is skipped untouched by default (`exit 4`). Every one of the 597 processed outputs passed sampled Poppler rendering (`pdftoppm 26.08.0`, up to 3 pages per file). Medians below are over the 199 processed files.
 
-- `resma --preset lossless`: 18.35% saved (median 16.44%, median SSIM 1.0000, median S2 100.00, 1.43 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK). Beats qpdf (9.32%) and Ghostscript lossless (14.61%, 77 grown).
-- `resma --preset balanced`: 55.32% saved (median 39.48%, median SSIM 1.0000, median S2 94.59, 0.86 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK). Beats Ghostscript q150 (45.49%, 59 grown) and beats Hyper q150 on IA scans (27.20% vs 26.11%).
-- `resma --preset small`: 57.57% saved (median 42.20%, median SSIM 0.9999, median S2 92.22, 0.86 s median, 0/200 fails, 0/200 grown, 200/200 Poppler OK).
+- `resma --preset lossless`: 18.35% saved (measured median 16.48%, SSIM 1.0000, S2 100.00, 1.43 s median, 0 fails, 0 grown, 199/199 sampled Poppler OK + 1 signed skip). Beats qpdf (9.32%) and Ghostscript lossless (14.61%, 77 grown).
+- `resma --preset balanced`: 55.32% saved (measured median 39.90%, SSIM 1.0000, S2 94.03, 0.87 s median, 0 fails, 0 grown, 199/199 sampled Poppler OK + 1 signed skip). Beats Ghostscript q150 (45.49%, 59 grown) and beats Hyper q150 on the 5-file IA cohort (27.20% vs 26.11%).
+- `resma --preset small`: 57.57% saved (measured median 42.63%, SSIM 0.9999, S2 91.94, 0.86 s median, 0 fails, 0 grown, 199/199 sampled Poppler OK + 1 signed skip).
 - Apple Preview / Quartz (30-PDF subset): 13.55% saved, 16/30 files grown (53.3%), 1 SIGSEGV crash (`cc-2023-2023013.pdf`).
-- Region-aware 3-layer MRC on `scan-with-photo.pdf`: 4.75 MB -> 66.4 KB (-98.60%, 71.6x), worst SSIM 0.9906, SSIMULACRA2 77.93, Apple Vision OCR `CER_delta = 0.0007` (1/1520 chars).
-- Real GovDocs scan (`govdocs-005-005004.pdf` p9): 3.54 MB -> 751 KB (-78.8%), Apple Vision OCR `CER_delta = 0.0019`.
+- Picture-excluding 3-layer MRC on `scan-with-photo.pdf`: 4.75 MB -> 66.4 KB (-98.60%, 71.6x), worst SSIM 0.9906, SSIMULACRA2 77.93, Apple Vision OCR `CER_delta = 0.0007` (1/1520 chars).
+- Real GovDocs scan (`govdocs-005-005004.pdf`, CSV row 334): 3.54 MB -> 753 KB (-78.75%), SSIM 0.9791.
+- Real 1944 Internet Archive scan (`ia-Simplesabotage.pdf`, CSV row 400): 2.28 MB -> 774 KB (-66.08%), SSIM 0.967.
 
 ## 3. CLI Subcommands & Exit Codes
 

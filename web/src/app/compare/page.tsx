@@ -21,8 +21,8 @@ const SOURCES = [
     tool: "ResmaPDF (resma v0.1.0)",
     license: "MIT (0 GPL/AGPL)",
     saved200: "55.32% balanced / 18.35% lossless",
-    grew: "0 / 600 runs",
-    targetRdo: "Yes (--target + SSIMULACRA2)",
+    grew: "0 / 597 processed (+3 signed skips)",
+    targetRdo: "Yes (--target cap when reachable)",
     mrc3: "Yes (picture-excluding CCITT G4)",
     agentCli: "Yes (JSON receipts, verify, sheet, skills)",
     sourceUrl: "https://github.com/crafter-station/resmapdf",
@@ -176,10 +176,11 @@ export default function ComparePage() {
         </h2>
         <p>
           Choose <strong className="text-[#f4f4f5]">ResmaPDF</strong> when you
-          need permissive MIT licensing (no AGPL exposure), exact byte-budget
-          compression (<code className="text-[#f4f4f5]">--target 2MB</code>),
-          picture-excluding 3-layer MRC for scanned contracts, deterministic
-          JSON receipts, or an agent-native verification loop.
+          need permissive MIT licensing (no AGPL exposure), size-cap compression
+          (<code className="text-[#f4f4f5]">--target 2MB</code>, staying at or
+          below the cap when reachable), picture-excluding 3-layer MRC for
+          scanned contracts, deterministic JSON receipts, or an agent-native
+          verification loop.
         </p>
         <p>
           Choose <strong className="text-[#f4f4f5]">Hyper Compress</strong> if

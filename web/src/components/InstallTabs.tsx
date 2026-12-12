@@ -1,72 +1,124 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+import { CopyButton } from "./CopyButton";
+
+const INSTALL_URL = "https://resmapdf.crafter.run/install.sh";
 
 const TABS = [
   {
     id: "curl",
-    label: "macOS / Linux",
-    cmd: "curl -fsSL https://resmapdf.crafter.run/install.sh | sh && resma setup",
+    label: "macOS and Linux",
+    lines: [`curl -fsSL ${INSTALL_URL}`, "| sh && resma setup"],
   },
   {
     id: "cargo",
-    label: "Cargo (Source)",
-    cmd: "cargo install --git https://github.com/crafter-station/resmapdf && resma setup",
+    label: "Cargo",
+    lines: [
+      "cargo install --git https://github.com/crafter-station/resmapdf",
+      "&& resma setup",
+    ],
   },
   {
     id: "skills",
-    label: "Agent Skill",
-    cmd: "resma skills install",
+    label: "Agent skill",
+    lines: ["resma skills install"],
   },
 ];
 
+const joined = (lines: string[]) => lines.join(" ");
+
+function CommandLines({ lines }: { lines: string[] }) {
+  return (
+    <code className="cmd">
+      {lines.map((line, i) => (
+        <span key={line} className="cmd__line">
+          {i === 0 ? (
+            <span className="cmd__prompt" aria-hidden="true">
+              ${" "}
+            </span>
+          ) : null}
+          {line}
+          {i < lines.length - 1 ? " " : null}
+        </span>
+      ))}
+    </code>
+  );
+}
+
 export function InstallTabs() {
-  const [active, setActive] = useState(TABS[0].id);
-  const [copied, setCopied] = useState(false);
+  const [active, setActive] = useState(0);
+  const base = useId();
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const current = TABS[active];
 
-  const current = TABS.find((t) => t.id === active) ?? TABS[0];
-
-  async function copyCmd() {
-    try {
-      await navigator.clipboard.writeText(current.cmd);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
-  }
+  const onKey = (e: React.KeyboardEvent) => {
+    const keys: Record<string, number> = {
+      ArrowRight: (active + 1) % TABS.length,
+      ArrowLeft: (active - 1 + TABS.length) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    };
+    const next = keys[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setActive(next);
+    tabRefs.current[next]?.focus();
+  };
 
   return (
-    <div className="rounded-xl border border-[#27272d] bg-[#161619] overflow-hidden">
-      <div className="flex items-center justify-between border-b border-[#27272d] px-3 py-2 gap-2">
-        <div className="flex items-center gap-1.5">
-          {TABS.map((tab) => (
+    <div className="install-tabs">
+      <div className="install-tabs__bar">
+        <div
+          className="install-tabs__tabs"
+          role="tablist"
+          aria-label="Install method"
+          onKeyDown={onKey}
+        >
+          {TABS.map((tab, i) => (
             <button
               key={tab.id}
+              ref={(el) => {
+                tabRefs.current[i] = el;
+              }}
+              id={`${base}-tab-${tab.id}`}
               type="button"
-              onClick={() => setActive(tab.id)}
-              className={`px-2.5 py-1 rounded text-xs font-medium transition-colors cursor-pointer ${
-                active === tab.id
-                  ? "bg-[#27272d] text-[#f4f4f5]"
-                  : "text-[#a1a1aa] hover:text-[#f4f4f5]"
-              }`}
+              role="tab"
+              aria-selected={active === i}
+              aria-controls={`${base}-panel`}
+              tabIndex={active === i ? 0 : -1}
+              onClick={() => setActive(i)}
+              className="install-tabs__tab"
             >
               {tab.label}
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={copyCmd}
-          className="px-2.5 py-1 rounded text-xs border border-[#27272d] text-[#a1a1aa] hover:text-[#f4f4f5] hover:border-[#f5702e] transition-colors cursor-pointer"
-        >
-          {copied ? "Copied" : "Copy"}
-        </button>
+        <CopyButton text={joined(current.lines)} />
       </div>
-      <div className="px-4 py-3.5 overflow-x-auto">
-        <code className="text-xs sm:text-sm text-[#f4f4f5] whitespace-nowrap">
-          {current.cmd}
-        </code>
+      <div
+        id={`${base}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${base}-tab-${current.id}`}
+        className="install-tabs__panel"
+      >
+        <CommandLines lines={current.lines} />
+      </div>
+    </div>
+  );
+}
+
+export function InstallLine() {
+  const lines = TABS[0].lines;
+  return (
+    <div className="install-line">
+      <CommandLines lines={lines} />
+      <div className="install-line__bar">
+        <a href="/install.sh" className="install-line__view">
+          View install.sh
+        </a>{" "}
+        <span className="install-line__note">Read it before piping to sh.</span>{" "}
+        <CopyButton text={joined(lines)} />
       </div>
     </div>
   );

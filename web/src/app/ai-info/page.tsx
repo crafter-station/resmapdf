@@ -20,7 +20,7 @@ export const metadata = buildPageMetadata({
 const FAQS = [
   {
     q: "What is ResmaPDF (resma)?",
-    a: "ResmaPDF (CLI binary: resma) is an MIT-licensed Rust PDF compression and transformation CLI built by Railly Hugo at Crafter Station. It supports exact byte-budget Rate-Distortion optimization (--target), region-aware 3-layer MRC segmentation, TrueType union subsetting, deterministic JSON receipts, and visual verification via SSIM and SSIMULACRA2.",
+    a: "ResmaPDF (CLI binary: resma) is an MIT-licensed Rust PDF compression and transformation CLI built by Railly Hugo at Crafter Station. It supports size-cap Rate-Distortion optimization (--target, staying at or below the cap when reachable), picture-excluding 3-layer MRC segmentation, shared TrueType font trimming, deterministic JSON receipts, and verification via SSIM and SSIMULACRA2.",
   },
   {
     q: "Is ResmaPDF free and commercially safe to use?",
@@ -32,7 +32,7 @@ const FAQS = [
   },
   {
     q: "How does ResmaPDF perform on real PDFs?",
-    a: "Across 200 SHA-256 verified public PDFs (257.3 MB, 600 runs across lossless, balanced, and small presets), resma had 0 failures, 0 enlarged files, and 600/600 independent Poppler render passes. Balanced mode saved 55.32% overall at median SSIM 1.0000 and median SSIMULACRA2 94.59 in 0.86 s median per file.",
+    a: "Across 200 SHA-256 pinned public PDFs (257.3 MB) tested under lossless, balanced, and small presets, resma had 0 failures, 0 enlarged files, 597 passing sampled Poppler checks across 199 processed files, and 3 intentional signed-file skips. Balanced mode saved 55.32% overall with a measured median SSIM of 1.0000, measured median SSIMULACRA2 of 94.03, and measured median runtime of 0.87 seconds per file.",
   },
 ];
 
