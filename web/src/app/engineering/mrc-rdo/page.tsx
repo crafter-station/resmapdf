@@ -1,26 +1,25 @@
 import { ScanCompare } from "@/components/ScanCompare";
-import { WaitlistForm } from "@/components/WaitlistForm";
 import { REPO_URL, buildArticleGraph, buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 
 export const metadata = buildPageMetadata({
-  title: "macOS Preview made 16 of 30 test PDFs larger",
+  title: "Why macOS Preview can bloat PDFs, and how 3-layer MRC works",
   description:
-    "How we built ResmaPDF in Rust under MIT and tested it across 200 real public PDFs with zero crashes and 597 sampled Poppler checks.",
+    "Why Quartz enlarges compressed PDFs, how 3-layer CCITT Group 4 MRC protects portraits, how Word shares TrueType streams, and 200-PDF results.",
   path: "/engineering/mrc-rdo",
   type: "article",
+  ogImage: "/og-mrc.png",
 });
 
 export default function EngineeringMrcRdoPage() {
   const graph = buildArticleGraph({
     path: "/engineering/mrc-rdo",
-    headline:
-      "macOS Preview made 16 of 30 test PDFs larger, so we built an MIT Rust compressor",
+    headline: "Why macOS Preview can bloat PDFs, and how 3-layer MRC works",
     description:
-      "Measurements across 200 real public PDFs, 3-layer scan compression that protects embedded portraits, shared Word font trimming, and Apple Vision OCR checks.",
+      "Inside PDF compression mechanics: CTM on-page DPI, 3-layer CCITT Group 4 MRC with portrait exclusion, shared TrueType font subsetting, and 200 public PDFs.",
     breadcrumbs: [
       { name: "Home", path: "/" },
-      { name: "Engineering notes", path: "/engineering/mrc-rdo" },
+      { name: "Engineering note", path: "/engineering/mrc-rdo" },
     ],
   });
 
@@ -33,11 +32,9 @@ export default function EngineeringMrcRdoPage() {
 
       <header className="essay__col">
         <div className="essay__meta">
-          <Link href="/">ResmaPDF</Link>
+          <Link href="/">resmapdf</Link>
           <span>/</span>
           <span>December 12, 2026</span>
-          <span>·</span>
-          <span>4 min read</span>
           <span>·</span>
           <span>Railly Hugo</span>
           <span>·</span>
@@ -47,123 +44,250 @@ export default function EngineeringMrcRdoPage() {
             rel="noreferrer"
             className="essay__meta-accent"
           >
-            MIT source and CSV
+            MIT source and 200-PDF CSV
           </a>
         </div>
 
         <h1 className="essay__h1">
-          macOS Preview made 16 of 30 test PDFs <em>larger</em>, so we built an
-          MIT Rust compressor
+          Why macOS Preview can <em>bloat</em> PDFs, and how 3-layer MRC works
         </h1>
 
         <p className="essay__lede">
-          We ran macOS Preview&apos;s &quot;Reduce File Size&quot; filter on 30
-          public PDFs (123.5 MB). Preview made 16 of them larger, saved 13.55%
-          overall, and crashed inside Apple&apos;s ImageIO on{" "}
-          <code>cc-2023-2023013.pdf</code>. Ghostscript made 59 of 200 test
-          files larger at 150 DPI.
+          I needed to shrink a scanned PDF under 2 MB without uploading it to a
+          web tool. macOS Preview&apos;s &quot;Reduce File Size&quot; filter
+          made the text muddy and, when I tested it across 30 real public PDFs
+          (123.5 MB), made 16 of them larger, saved 13.55% overall, and crashed
+          inside ImageIO with a <code>SIGSEGV</code> on{" "}
+          <code>cc-2023-2023013.pdf</code>.
         </p>
 
         <p>
-          We built ResmaPDF (<code>resma</code>), an MIT-licensed Rust CLI on
-          vendored <code>qpdf</code> and <code>pdfium</code> with zero GPL or
-          AGPL code. Below are the numbers from 200 public PDFs, how the engine
-          works, and four bugs we caught at scale.
+          Curious why so many PDF tools either bloat files or blur text, I built{" "}
+          <a href={REPO_URL} target="_blank" rel="noreferrer">
+            resma
+          </a>
+          , a small MIT-licensed Rust CLI on vendored <code>qpdf</code> and{" "}
+          <code>pdfium</code> (zero GPL or AGPL code). Here is what happens
+          inside real PDFs, how 3-layer Mixed Raster Content works in standard
+          PDF 1.4, and four real bugs I hit testing 200 public files.
         </p>
       </header>
 
-      <div className="essay__wide">
-        <div className="essay__stats">
-          <div className="essay__stat">
-            <p className="essay__stat-val essay__stat-val--accent">16 / 30</p>
-            <p className="essay__stat-lbl">
-              Test PDFs enlarged by macOS Preview (plus one ImageIO crash)
-            </p>
-          </div>
-          <div className="essay__stat">
-            <p className="essay__stat-val essay__stat-val--ok">55.32%</p>
-            <p className="essay__stat-lbl">
-              Saved across 200 public PDFs (257.3 MB) on Resma balanced
-            </p>
-          </div>
-          <div className="essay__stat">
-            <p className="essay__stat-val">0 / 597</p>
-            <p className="essay__stat-lbl">
-              Failures or grown files across 597 sampled Poppler checks
-            </p>
-          </div>
-          <div className="essay__stat">
-            <p className="essay__stat-val">66.4 KB</p>
-            <p className="essay__stat-lbl">
-              From a 4.75 MB scan via 3-layer MRC (OCR error delta 0.0007)
-            </p>
-          </div>
-        </div>
-      </div>
-
       <section className="essay__section">
         <div className="essay__col">
-          <p className="essay__eyebrow">01 · How typical compressors fail</p>
-          <h2 className="essay__h2">One blunt DPI rule breaks real PDFs</h2>
+          <h2 className="essay__h2">
+            Why Preview and naive compressors make PDFs larger
+          </h2>
           <p>
-            Most PDF compressors apply one blunt rule. They downsample every
-            image to 150 DPI and save it as JPEG at quality 75. That breaks real
-            files in four ways.
-          </p>
-          <ul className="essay__list">
-            <li>
-              <strong>Wrong size per page.</strong> A 1600 px logo inside a
-              1-inch header is 1600 DPI, while a 2000 px schematic across a full
-              page is 235 DPI. Treating both the same wastes space on logos or
-              blurs diagrams.
-            </li>
-            <li>
-              <strong>Blind re-saving.</strong> Preview re-encodes already
-              compressed JPEGs without checking whether the output is smaller.
-            </li>
-            <li>
-              <strong>JPEG rings on text.</strong> Lossy JPEG leaves fuzzy halos
-              around sharp black letters, inflating size and hurting OCR.
-            </li>
-            <li>
-              <strong>Full embedded fonts.</strong> A four-page Word file often
-              embeds 800 KB to 1.6 MB of Arial or Calibri for 52 characters.
-            </li>
-          </ul>
-          <p>
-            Resma reads the page transform stack (<code>q</code>, <code>Q</code>
-            , <code>cm</code>, and <code>Do</code>) to measure each image in
-            printed inches first. It then tests candidate encodings in parallel
-            with <code>rayon</code> and scores each against the original using{" "}
-            <code>SSIMULACRA2</code>.
+            Most desktop and web compressors run one blind rule. They decode
+            every image, downsample it to 150 DPI, and re-encode it as JPEG at
+            quality 75 without checking whether the new stream is smaller than
+            the original.
           </p>
           <p>
-            When you pass <code>--target 2MB</code>, Resma aims at or below that
-            cap when reachable, spending bytes where they protect the most
-            quality. If the quality floor blocks that target, it exits with code
-            3 and reports the smallest output this run found.
+            Re-encoding an already compressed JPEG or a tiny 1-bit scan often
+            inflates it. In my 200-PDF test set, Ghostscript enlarged 59 files
+            at 150 DPI and 77 files in lossless mode for the same reason.
+          </p>
+          <p>
+            Fixed DPI rules also ignore how big an image actually appears on the
+            printed page. A PDF draws images inside a transformation matrix
+            (CTM) pushed onto the page graphics stack.
+          </p>
+          <pre>
+            <code>{`q 72 0 0 72 40 700 cm /Logo Do Q
+% 72 PDF points = 1.0 inch wide on paper
+% A 1600x1600 pixel /Logo drawn here sits at 1600 effective DPI`}</code>
+          </pre>
+          <p>
+            A 1600 px logo in a 1-inch header can drop to 200 px with no visible
+            loss, while a 2000 px schematic spanning an 8.5-inch page sits at
+            235 DPI and turns unreadable if crushed. Walking <code>q</code>,{" "}
+            <code>Q</code>, <code>cm</code>, and <code>Do</code> (including
+            nested Form XObjects) gives the true printed inches of every image
+            before compressing a byte.
+          </p>
+          <p>
+            From there, <code>resma</code> evaluates candidate encodings in
+            parallel with <code>rayon</code>, scores each against the original
+            using <code>SSIMULACRA2</code>, and keeps the original stream if no
+            candidate is smaller. When you pass <code>--target 2MB</code>, it
+            spends bytes where they protect the most perceptual quality to land
+            at or below the cap when reachable, or exits with code 3 reporting
+            the smallest output that run found.
           </p>
         </div>
       </section>
 
       <section className="essay__section">
         <div className="essay__col">
-          <p className="essay__eyebrow">02 · 200 real public PDFs</p>
-          <h2 className="essay__h2">Measured row by row on 257.3 MB</h2>
+          <h2 className="essay__h2">
+            Splitting a scan into three plates in standard PDF 1.4
+          </h2>
           <p>
-            We pulled 200 public PDFs (55 arXiv papers, 75 SafeDocs web files,
-            65 GovDocs government scans, and 5 Internet Archive books) pinned by
-            SHA-256 in <code>bench/CORPUS_200.sha256</code>. Every file matches
-            the exact hashes in <code>bentopdf-hyper-compress</code> so we could
-            compare row by row against Hyper Compress, Ghostscript, and qpdf.
+            JPEG is built for smooth photographs, not sharp black text. Around
+            high-contrast letters, 8 by 8 DCT blocks create noisy halos that
+            waste bytes and confuse OCR engines.
           </p>
           <p>
-            One file (<code>cc-2023-2023091.pdf</code>) has a digital signature,
-            so Resma leaves it untouched (exit 4 unless you pass{" "}
-            <code>--break-signatures</code>). For the other 199 files across 3
-            presets (597 outputs), we rendered up to 3 sampled pages per file
-            with Poppler (<code>pdftoppm 26.08.0</code>), which Resma never uses
-            internally.
+            Enterprise compressors like ABBYY and LuraTech solve this with Mixed
+            Raster Content (MRC, ITU-T T.44). Instead of storing one heavy JPEG
+            per scanned page, you split the page into three layers that every
+            PDF viewer already supports.
+          </p>
+          <ol className="essay__list">
+            <li>
+              <strong>Background plate.</strong> Paper grain and smooth
+              photographs stay in a small, low-resolution JPEG.
+            </li>
+            <li>
+              <strong>Foreground plate.</strong> Ink colors (black type, red
+              notary stamps, blue pen signatures) live in a tiny low-res color
+              layer dilated slightly past letter edges so borders never show
+              white fringes.
+            </li>
+            <li>
+              <strong>1-bit mask.</strong> Crisp letter outlines are stored
+              losslessly at high resolution with CCITT Group 4 fax compression
+              using the MIT <code>fax</code> crate.
+            </li>
+          </ol>
+          <p>
+            To avoid rewriting arbitrary host page streams, <code>resma</code>{" "}
+            mutates the original indirect image object in place into a unit-box{" "}
+            <code>/Subtype /Form</code> XObject.
+          </p>
+          <pre>
+            <code>{`q 1 0 0 1 0 0 cm /Bg Do Q
+q 1 0 0 1 0 0 cm /Fg Do Q   % /Fg carries /Mask -> 1-bit CCITT Group 4`}</code>
+          </pre>
+          <p>
+            Because PDF viewers execute <code>/Im0 Do</code> the same way
+            whether <code>/Im0</code> is an Image or a Form, Apple Preview,
+            Chrome, Acrobat, Poppler, and PDFium all render it with zero custom
+            extensions.
+          </p>
+          <p>
+            The classic failure mode of open-source MRC is a scanned page that
+            also contains a color photograph, such as an ID card or product
+            sheet. A global or local threshold drags dark parts of the portrait
+            into the 1-bit mask and posterizes skin tones. In{" "}
+            <code>src/mrc.rs</code>, I compare 24 by 24 tiles against the
+            page&apos;s paper color, group connected smooth-tone tiles into a
+            bounding box with a 2-tile margin, and clear that box out of the
+            1-bit mask so the portrait stays smooth in <code>/Bg</code>.
+          </p>
+        </div>
+
+        <div className="essay__wide">
+          <div className="essay__plates">
+            <figure className="essay__plate">
+              <img
+                src="/engineering/mrc-orig.png"
+                alt="Original 4.75 MB scanned contract with color portrait, red stamp, and blue signature"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>1. Input</strong> · 4.75 MB synthetic scan with embedded
+                color portrait, red stamp, and blue signature
+              </figcaption>
+            </figure>
+            <figure className="essay__plate">
+              <img
+                src="/engineering/mrc-mask.png"
+                alt="1-bit CCITT Group 4 mask with the portrait area punched out cleanly"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>2. 1-bit mask</strong> · 24 KB CCITT Group 4 (portrait
+                region completely punched out)
+              </figcaption>
+            </figure>
+            <figure className="essay__plate">
+              <img
+                src="/engineering/mrc-bg.png"
+                alt="Background JPEG layer holding paper texture and smooth color portrait"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>3. Background plate</strong> · smooth low-res JPEG
+                keeping paper and portrait shading intact
+              </figcaption>
+            </figure>
+            <figure className="essay__plate">
+              <img
+                src="/engineering/mrc-final.png"
+                alt="Final 66.4 KB MRC PDF rendered in PDFium"
+                loading="lazy"
+              />
+              <figcaption>
+                <strong>4. Output</strong> ·{" "}
+                <span className="essay__ok">66.4 KB (-98.60%)</span> · SSIM
+                0.9906 · Apple Vision OCR differed by 1 of 1,520 chars (delta
+                0.0007)
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section className="essay__section">
+        <div className="essay__col">
+          <h2 className="essay__h2">
+            Why Microsoft Word PDFs hide megabytes of unused glyphs
+          </h2>
+          <p>
+            Two text styles inside one PDF can point to the exact same embedded
+            font file. Trimming that font for only one style deletes glyphs
+            needed by the other and turns headings into empty tofu boxes.
+          </p>
+          <p>
+            Microsoft Word exports do this constantly. Inspecting{" "}
+            <code>cc-2023-2023006.pdf</code> showed two separate font
+            dictionaries referencing the same <code>/FontFile2</code> stream.
+          </p>
+          <pre>
+            <code>{`12 0 obj << /Subtype /Type0    ... /FontFile2 48 0 R >>  % Unicode body text
+19 0 obj << /Subtype /TrueType ... /FontFile2 48 0 R >>  % WinAnsi Latin headings`}</code>
+          </pre>
+          <p>
+            Running with <code>--no-fonts</code> stopped at 9.11% savings
+            because most of the file was two full TrueType fonts. In{" "}
+            <code>src/font_opt.rs</code>, I group every <code>/Type0</code> and{" "}
+            <code>/WinAnsiEncoding</code> dictionary sharing a{" "}
+            <code>/FontFile2</code> object, take the union of all used glyphs,
+            subset once with <code>subsetter</code> (Apache-2.0), remap{" "}
+            <code>/CIDToGIDMap</code>, and write a minimal Format-4 Unicode{" "}
+            <code>cmap</code> back into the font.
+          </p>
+          <p>
+            Page content streams stay untouched, and if PDFium detects any
+            change in extracted text or SSIM, the font pass rolls back. On{" "}
+            <code>cc-2023-2023006.pdf</code> (CSV row 263), savings jumped from
+            9.11% to 81.59% at SSIM 0.9995.
+          </p>
+        </div>
+      </section>
+
+      <section className="essay__section">
+        <div className="essay__col">
+          <h2 className="essay__h2">Testing against 200 real public PDFs</h2>
+          <p>
+            Synthetic scans are easy to game. To test on messy real files, I
+            pulled 200 public PDFs (257.3 MB across 55 arXiv papers, 75 SafeDocs
+            web files, 65 US GovDocs scans, and 5 Internet Archive books) pinned
+            by SHA-256 in <code>bench/CORPUS_200.sha256</code>. Every hash
+            matches <code>bentopdf-hyper-compress</code> so each row compares
+            directly against published numbers for Hyper Compress, Ghostscript,
+            and qpdf.
+          </p>
+          <p>
+            One file (<code>cc-2023-2023091.pdf</code>) is digitally signed, so{" "}
+            <code>resma</code> skips it untouched by default (exit 4 unless you
+            pass <code>--break-signatures</code>). Every one of the other 597
+            outputs (199 files across 3 presets) passed sampled rendering in
+            Poppler (<code>pdftoppm 26.08.0</code>, up to 3 pages per file),
+            which <code>resma</code> never uses internally.
           </p>
         </div>
 
@@ -254,10 +378,10 @@ export default function EngineeringMrcRdoPage() {
           <p className="essay__note">
             Resma medians cover the 199 processed files. Balanced mode took a
             median of 0.87 seconds per file and scored 94.03 on SSIMULACRA2
-            (default verification samples up to 6 pages unless you pass{" "}
-            <code>--verify-all</code>). Across the 5-file Internet Archive
-            cohort, Resma saved 27.20% balanced versus Hyper&apos;s 26.11%. Drag
-            either slider below to inspect two real public scans from the run.
+            (default checks sample up to 6 pages unless you pass{" "}
+            <code>--verify-all</code>). Across the 5 Internet Archive scans
+            together, Resma saved 27.20% balanced versus Hyper&apos;s 26.11%.
+            Drag either slider to inspect two real public scans from the run.
           </p>
         </div>
 
@@ -298,145 +422,12 @@ export default function EngineeringMrcRdoPage() {
 
       <section className="essay__section">
         <div className="essay__col">
-          <p className="essay__eyebrow">03 · 3-layer MRC scans</p>
           <h2 className="essay__h2">
-            Shrinking scans 70x while keeping text sharp and portraits smooth
+            Four bugs that only showed up past 30 PDFs
           </h2>
           <p>
-            Enterprise tools like ABBYY and LuraTech use Mixed Raster Content
-            (MRC) behind $1,000 to $10,000 yearly licenses. Instead of saving a
-            scan as one large JPEG, MRC splits the page into three PDF layers.
-          </p>
-          <ol className="essay__list">
-            <li>
-              <strong>Background.</strong> Paper grain and smooth portraits sit
-              in a small low-resolution JPEG.
-            </li>
-            <li>
-              <strong>Foreground.</strong> Ink colors (black text, red stamps,
-              blue signatures) sit in a tiny color layer dilated slightly past
-              letter edges to prevent white halos.
-            </li>
-            <li>
-              <strong>1-bit mask.</strong> Crisp letter outlines are stored
-              losslessly at high DPI with CCITT Group 4 via the MIT{" "}
-              <code>fax</code> crate.
-            </li>
-          </ol>
-          <p>
-            Resma swaps the image object in place for a standard PDF 1.4 Form
-            XObject that paints the background and stamps the masked ink on top.
-            The host page stream stays untouched, so Preview, Chrome, Acrobat,
-            Poppler, and PDFium all render it natively.
-          </p>
-          <pre>
-            <code>{`q 1 0 0 1 0 0 cm /Bg Do Q
-q 1 0 0 1 0 0 cm /Fg Do Q   % /Fg carries /Mask -> 1-bit CCITT Group 4`}</code>
-          </pre>
-          <p>
-            Embedded portraits are the trap. A naive black-and-white cutoff
-            turns dark parts of a portrait into 1-bit ink. In{" "}
-            <code>src/mrc.rs</code>, we compare 24 by 24 tiles against the
-            page&apos;s paper color, group connected smooth-tone tiles into a
-            bounding box with a 2-tile margin, and punch that box out of the
-            1-bit mask.
-          </p>
-        </div>
-
-        <div className="essay__wide">
-          <div className="essay__plates">
-            <figure className="essay__plate">
-              <img
-                src="/engineering/mrc-orig.png"
-                alt="Original 4.75 MB scanned contract with color portrait, red stamp, and blue signature"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>1. Input</strong> · 4.75 MB scanned page with embedded
-                color portrait, red stamp, and blue signature
-              </figcaption>
-            </figure>
-            <figure className="essay__plate">
-              <img
-                src="/engineering/mrc-mask.png"
-                alt="1-bit CCITT Group 4 mask with the portrait area punched out cleanly"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>2. 1-bit mask</strong> · 24 KB CCITT Group 4 (portrait
-                region completely excluded)
-              </figcaption>
-            </figure>
-            <figure className="essay__plate">
-              <img
-                src="/engineering/mrc-bg.png"
-                alt="Background JPEG layer holding paper texture and smooth color portrait"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>3. Background plate</strong> · smooth JPEG holding paper
-                and portrait shading
-              </figcaption>
-            </figure>
-            <figure className="essay__plate">
-              <img
-                src="/engineering/mrc-final.png"
-                alt="Final 66.4 KB MRC PDF rendered in PDFium"
-                loading="lazy"
-              />
-              <figcaption>
-                <strong>4. Output</strong> ·{" "}
-                <span className="essay__ok">66.4 KB (-98.60%)</span> · SSIM
-                0.9906 · Apple Vision OCR changed 1 of 1,520 chars (delta
-                0.0007)
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section className="essay__section">
-        <div className="essay__col">
-          <p className="essay__eyebrow">04 · Shared TrueType fonts</p>
-          <h2 className="essay__h2">
-            Why Word PDFs hide megabytes of unused letters
-          </h2>
-          <p>
-            Two text styles can share one embedded font file. Trimming that font
-            for only one style deletes letters needed by the other and turns
-            headings into empty boxes.
-          </p>
-          <p>
-            Word exports like <code>cc-2023-2023006.pdf</code> do this often.
-            Running with <code>--no-fonts</code> stopped at 9.11% savings
-            because most of the file was two full TrueType fonts shared between
-            Unicode body text and Latin headings. Resma collects every glyph
-            used across both consumers before trimming the font once.
-          </p>
-          <div className="essay__callout">
-            <p className="essay__callout-label">How src/font_opt.rs does it</p>
-            <p>
-              We group every <code>/Type0</code> and{" "}
-              <code>/WinAnsiEncoding</code> dictionary sharing a{" "}
-              <code>/FontFile2</code> object, subset the union of glyph IDs once
-              with <code>subsetter</code> (Apache-2.0), remap{" "}
-              <code>/CIDToGIDMap</code>, and write a minimal Format-4 Unicode{" "}
-              <code>cmap</code> back into the font. If PDFium detects any change
-              in text or SSIM, the pass rolls back. On{" "}
-              <code>cc-2023-2023006.pdf</code> (CSV row 263), savings jumped
-              from 9.11% to 81.59% at SSIM 0.9995.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="essay__section">
-        <div className="essay__col">
-          <p className="essay__eyebrow">05 · Scaling to 200 files</p>
-          <h2 className="essay__h2">Four real bugs we caught</h2>
-          <p>
-            Our 30-PDF test looked clean. Scaling to 200 public files exposed
-            four concrete failures.
+            My initial 30-file sample ran cleanly. Scaling to 200 public PDFs
+            immediately broke four assumptions.
           </p>
         </div>
 
@@ -446,40 +437,41 @@ q 1 0 0 1 0 0 cm /Fg Do Q   % /Fg carries /Mask -> 1-bit CCITT Group 4`}</code>
               <p className="essay__bug-tag">govdocs-005-005369.pdf</p>
               <h3>Infinite loop inside inline images</h3>
               <p>
-                Binary bytes inside <code>BI..ID..EI</code> blocks held stray{" "}
-                <code>)</code>, <code>&#123;</code>, and <code>&#125;</code>{" "}
-                characters that stalled our tokenizer for 45 seconds. Advancing
-                1 byte on stray delimiters cut both files under 1 second.
+                Raw binary bytes inside <code>BI..ID..EI</code> blocks held
+                stray <code>)</code>, <code>&#123;</code>, and{" "}
+                <code>&#125;</code> delimiters that stalled the tokenizer for 45
+                seconds. Advancing 1 byte on stray delimiters dropped both files
+                under 1 second.
               </p>
             </div>
             <div className="essay__bug">
               <p className="essay__bug-tag">arxiv-2606.12684.pdf · row 203</p>
-              <h3>Slow max-level Flate on 40 MB plots</h3>
+              <h3>Max-level Flate on 40 MB plots</h3>
               <p>
                 Running <code>libdeflater</code> at level 12 on huge scientific
-                plots timed out. Switching to level 6 above 2 MB finished in
+                figures timed out. Switching to level 6 above 2 MB finished in
                 10.25 seconds balanced, saving 77.12% at SSIM 0.9995 (and 87.0%
                 in small mode, row 403).
               </p>
             </div>
             <div className="essay__bug">
               <p className="essay__bug-tag">cc-2023-2023020.pdf</p>
-              <h3>Inverted YCCK CMYK colors</h3>
+              <h3>Inverted YCCK CMYK polarity</h3>
               <p>
-                Non-inverted Adobe YCCK streams without a <code>/Decode</code>{" "}
-                array turned white paper black (SSIM 0.66). Dropping that unsafe
-                fallback removed all sampled SSIM outliers below 0.90 across the
+                Non-inverted Adobe YCCK JPEGs without a <code>/Decode</code>{" "}
+                array turned white paper black (SSIM 0.66). Removing that unsafe
+                fallback cleared all sampled SSIM outliers below 0.90 across the
                 597 processed runs.
               </p>
             </div>
             <div className="essay__bug">
               <p className="essay__bug-tag">AcroForm prototype</p>
-              <h3>Flattening wiped form values</h3>
+              <h3>Flattening erased form values</h3>
               <p>
                 PDFium&apos;s <code>set_value</code> wrote visible text, yet{" "}
-                <code>page.flatten()</code> erased the field because{" "}
-                <code>/AP /N</code> appearance streams were not regenerated. We
-                kept forms read-only in v0.1 and moved writing to v1.1.
+                <code>page.flatten()</code> blanked the field because{" "}
+                <code>/AP /N</code> appearance streams were not regenerated.
+                Form inspection stays read-only in v0.1.
               </p>
             </div>
           </div>
@@ -488,14 +480,16 @@ q 1 0 0 1 0 0 cm /Fg Do Q   % /Fg carries /Mask -> 1-bit CCITT Group 4`}</code>
 
       <section className="essay__section">
         <div className="essay__col">
-          <p className="essay__eyebrow">06 · Honest gaps and reproduction</p>
-          <h2 className="essay__h2">Where Hyper Compress still leads v0.1</h2>
+          <h2 className="essay__h2">
+            Where Hyper Compress still wins, and how to reproduce
+          </h2>
           <p>
-            On these 200 files, Hyper Compress <code>q150</code> (AGPL-3.0)
-            saves 59.72% versus Resma balanced at 55.32% and small at 57.57%.
-            Hyper&apos;s CSV reports SSIM without SSIMULACRA2, so we cannot
-            compare SSIMULACRA2 directly. Major contributors to that 4.40
-            percentage-point gap include four stream types v0.1 skips safely.
+            Across these 200 files, Hyper Compress <code>q150</code> (AGPL-3.0)
+            saves 59.72% versus <code>resma</code> balanced at 55.32% and small
+            at 57.57%. Hyper&apos;s CSV reports SSIM without SSIMULACRA2, so
+            those two scores are not directly comparable. Major contributors to
+            that 4.40 percentage-point gap include four stream types v0.1 skips
+            safely.
           </p>
           <ul className="essay__list">
             <li>
@@ -512,9 +506,8 @@ q 1 0 0 1 0 0 cm /Fg Do Q   % /Fg carries /Mask -> 1-bit CCITT Group 4`}</code>
             </li>
           </ul>
           <p>
-            All four are queued for v0.2 under the same Poppler and SSIMULACRA2
-            checks. To reproduce the 200-PDF run yourself, install Rust, Python
-            3, and Poppler (<code>brew install poppler</code> or{" "}
+            To reproduce the 200-PDF benchmark yourself, install Rust, Python 3,
+            and Poppler (<code>brew install poppler</code> or{" "}
             <code>apt install poppler-utils</code>). The macOS Preview and Apple
             Vision OCR checks are separate macOS-only measurements.
           </p>
@@ -529,20 +522,26 @@ python3 bench/fetch_200.py /tmp/resma-bench/meta /tmp/resma-bench/corpus_200
 RESMA_BIN=./target/release/resma python3 bench/run_200.py \\
   /tmp/resma-bench/meta /tmp/resma-bench/corpus_200 /tmp/resma-bench/out_200 /tmp/resma-rerun.csv`}</code>
           </pre>
-          <p className="essay__note">
-            Every raw row lives in{" "}
-            <a
-              href={`${REPO_URL}/blob/main/bench/RESULTS_200.csv`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              bench/RESULTS_200.csv
-            </a>{" "}
-            next to the MIT Rust source.
-          </p>
 
-          <div className="essay__waitlist">
-            <WaitlistForm source="engineering-mrc-rdo" tone="paper" />
+          <div className="essay__callout">
+            <p className="essay__callout-label">Source and broken PDFs</p>
+            <p>
+              The Rust source is MIT-licensed at{" "}
+              <a href={REPO_URL} target="_blank" rel="noreferrer">
+                crafter-station/resmapdf
+              </a>
+              , and all 600 benchmark rows live in{" "}
+              <a
+                href={`${REPO_URL}/blob/main/bench/RESULTS_200.csv`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                bench/RESULTS_200.csv
+              </a>
+              . If you have a weird or malformed PDF that trips up{" "}
+              <code>resma</code>, open an issue so I can add it to the v0.2 test
+              set.
+            </p>
           </div>
         </div>
       </section>
