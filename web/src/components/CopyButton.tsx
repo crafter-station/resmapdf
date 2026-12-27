@@ -28,7 +28,7 @@ export function CopyButton({
   );
 
   async function copy() {
-    let next: CopyState = "failed";
+    let next: CopyState;
     try {
       if (!navigator.clipboard?.writeText) throw new Error("no clipboard");
       await navigator.clipboard.writeText(text);

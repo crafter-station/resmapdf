@@ -73,7 +73,9 @@ export function ScanCompare(props: ScanCompareProps) {
           className="scan__img scan__img--after"
         />
         <span className="scan__seam" aria-hidden="true" />
-        <span className="scan__tag scan__tag--in">Input {props.sizeIn}</span>{" "}
+        <span className="scan__tag scan__tag--in">
+          Input {props.sizeIn}
+        </span>{" "}
         <span className="scan__tag scan__tag--out">resma {props.sizeOut}</span>
       </div>
       <label htmlFor={id} className="sr-only">
