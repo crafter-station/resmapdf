@@ -329,8 +329,10 @@ th {
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color var(--d-hover) var(--ease-out), border-color
-    var(--d-hover) var(--ease-out), color var(--d-hover) var(--ease-out);
+  transition:
+    background-color var(--d-hover) var(--ease-out),
+    border-color var(--d-hover) var(--ease-out),
+    color var(--d-hover) var(--ease-out);
 }
 
 .btn--ink {
@@ -561,18 +563,21 @@ th {
   flex: 1;
   border-radius: 6px;
   overflow: hidden;
-  background: linear-gradient(rgba(20, 20, 18, 0.045) 1px, transparent 1px) 0 0
-    / 40px 40px,
+  background:
+    linear-gradient(rgba(20, 20, 18, 0.045) 1px, transparent 1px) 0 0 / 40px
+      40px,
     linear-gradient(90deg, rgba(20, 20, 18, 0.045) 1px, transparent 1px) 0 0 /
-    40px 40px,
+      40px 40px,
     radial-gradient(
       ellipse 70% 60% at 50% 46%,
       #fffffb 0%,
       var(--panel) 42%,
       #e9e7de 100%
     );
-  box-shadow: inset 0 0 0 1px var(--paper-line), inset 0 0 120px
-    rgba(255, 255, 255, 0.7), 0 40px 70px -50px rgba(20, 20, 18, 0.5);
+  box-shadow:
+    inset 0 0 0 1px var(--paper-line),
+    inset 0 0 120px rgba(255, 255, 255, 0.7),
+    0 40px 70px -50px rgba(20, 20, 18, 0.5);
 }
 
 .table__ruler {
@@ -587,7 +592,8 @@ th {
   right: 0;
   height: 22px;
   border-bottom: 1px solid var(--paper-line);
-  background-image: repeating-linear-gradient(
+  background-image:
+    repeating-linear-gradient(
       90deg,
       rgba(20, 20, 18, 0.5) 0 1px,
       transparent 1px 50px
@@ -597,7 +603,9 @@ th {
       rgba(20, 20, 18, 0.3) 0 1px,
       transparent 1px 10px
     );
-  background-size: 100% 12px, 100% 6px;
+  background-size:
+    100% 12px,
+    100% 6px;
   background-position: bottom, bottom;
   background-repeat: no-repeat;
 }
@@ -608,7 +616,8 @@ th {
   bottom: 0;
   width: 26px;
   border-right: 1px solid var(--paper-line);
-  background-image: repeating-linear-gradient(
+  background-image:
+    repeating-linear-gradient(
       0deg,
       rgba(20, 20, 18, 0.5) 0 1px,
       transparent 1px 50px
@@ -618,7 +627,9 @@ th {
       rgba(20, 20, 18, 0.3) 0 1px,
       transparent 1px 10px
     );
-  background-size: 12px 100%, 6px 100%;
+  background-size:
+    12px 100%,
+    6px 100%;
   background-position: right, right;
   background-repeat: no-repeat;
 }
@@ -693,8 +704,9 @@ th {
 
 .plate--mask {
   background: rgba(207, 221, 230, calc(var(--t-film) * 0.6));
-  box-shadow: 0 0 0 1px rgba(60, 92, 112, calc(var(--t-film) * 0.45)), 0 30px
-    50px -30px rgba(20, 40, 60, calc(var(--t-sep) * 0.45));
+  box-shadow:
+    0 0 0 1px rgba(60, 92, 112, calc(var(--t-film) * 0.45)),
+    0 30px 50px -30px rgba(20, 40, 60, calc(var(--t-sep) * 0.45));
   transform: translateZ(calc(var(--t-sep) * var(--sep-z)));
 }
 
@@ -749,8 +761,10 @@ th {
   background: #fff;
   opacity: var(--t-loupe);
   transform: translateZ(6px) scale(calc(0.7 + var(--t-loupe) * 0.3));
-  box-shadow: 0 0 0 3px var(--press), 0 0 0 5px rgba(255, 255, 255, 0.7), 0 22px
-    44px -12px rgba(0, 0, 0, 0.5);
+  box-shadow:
+    0 0 0 3px var(--press),
+    0 0 0 5px rgba(255, 255, 255, 0.7),
+    0 22px 44px -12px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   touch-action: none;
 }
@@ -929,10 +943,11 @@ th {
 
 .chapter--table {
   border-top: 1px solid var(--paper-line);
-  background: linear-gradient(rgba(20, 20, 18, 0.04) 1px, transparent 1px) 0 0 /
-    40px 40px,
+  background:
+    linear-gradient(rgba(20, 20, 18, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
     linear-gradient(90deg, rgba(20, 20, 18, 0.04) 1px, transparent 1px) 0 0 /
-    40px 40px, var(--paper);
+      40px 40px,
+    var(--paper);
 }
 
 .scans {
@@ -1119,8 +1134,9 @@ th {
   height: calc(100% * (1 - var(--t-press) * (1 - var(--remain))));
   background: linear-gradient(0deg, #c9c5b8 1px, #e8e5db 1px) left bottom / 100%
     4px repeat;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 24px 40px -24px
-    rgba(0, 0, 0, 0.8);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.18),
+    0 24px 40px -24px rgba(0, 0, 0, 0.8);
 }
 
 .ream__stack::before {
@@ -1152,9 +1168,7 @@ th {
   background: rgba(20, 20, 18, 0.32);
   bottom: calc(
     (var(--a) + (var(--b) - var(--a)) * var(--t-press)) /
-    (1 - var(--t-press) * (1 - var(--remain))) *
-    100% -
-    1px
+      (1 - var(--t-press) * (1 - var(--remain))) * 100% - 1px
   );
 }
 
@@ -1495,8 +1509,9 @@ th {
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--d-hover) var(--ease-out), color
-    var(--d-hover) var(--ease-out);
+  transition:
+    background-color var(--d-hover) var(--ease-out),
+    color var(--d-hover) var(--ease-out);
 }
 
 .waitlist__btn:disabled {
@@ -1577,13 +1592,12 @@ th {
   height: 14px;
   border-bottom: 1px solid currentColor;
   opacity: 0.6;
-  background-image: repeating-linear-gradient(
-      90deg,
-      currentColor 0 1px,
-      transparent 1px 50px
-    ),
+  background-image:
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 50px),
     repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 10px);
-  background-size: 100% 10px, 100% 5px;
+  background-size:
+    100% 10px,
+    100% 5px;
   background-position: bottom, bottom;
   background-repeat: no-repeat;
 }
@@ -1969,9 +1983,7 @@ th {
     height: auto;
     left: calc(
       (var(--a) + (var(--b) - var(--a)) * var(--t-press)) /
-      (1 - var(--t-press) * (1 - var(--remain))) *
-      100% -
-      1px
+        (1 - var(--t-press) * (1 - var(--remain))) * 100% - 1px
     );
   }
 
@@ -2012,8 +2024,9 @@ th {
   .plate,
   .loupe,
   .plate__tag {
-    transition: opacity var(--d-swap) var(--ease-inout), background-color
-      var(--d-swap) var(--ease-inout);
+    transition:
+      opacity var(--d-swap) var(--ease-inout),
+      background-color var(--d-swap) var(--ease-inout);
   }
 
   .loupe {
